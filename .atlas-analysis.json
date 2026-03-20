@@ -1,0 +1,111 @@
+{
+  "projectType": "infrastructure",
+  "projectName": "AWS RDS Aurora Terraform Module",
+  "projectDescription": "A Terraform module that creates and manages AWS RDS Aurora clusters with support for MySQL, PostgreSQL, Serverless v1/v2, Global Clusters, Limitless, Multi-AZ, autoscaling, enhanced monitoring, and activity streams.",
+  "theme": "aspen",
+  "primaryColor": "#594ed8",
+  "lightColor": "#acacf4",
+  "darkColor": "#040404",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "quickstart"
+            ]
+          },
+          {
+            "group": "Guides",
+            "pages": [
+              "guides/mysql",
+              "guides/postgresql",
+              "guides/serverless",
+              "guides/autoscaling",
+              "guides/global-cluster",
+              "guides/multi-az",
+              "guides/limitless",
+              "guides/dsql",
+              "guides/s3-import"
+            ]
+          },
+          {
+            "group": "Configuration",
+            "pages": [
+              "configuration/security",
+              "configuration/monitoring",
+              "configuration/parameter-groups",
+              "configuration/secrets-management"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Reference",
+        "groups": [
+          {
+            "group": "Module Reference",
+            "pages": [
+              "reference/inputs",
+              "reference/outputs"
+            ]
+          },
+          {
+            "group": "Submodules",
+            "pages": [
+              "reference/dsql-module"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Aurora MySQL and PostgreSQL cluster provisioning",
+    "Serverless v1 and v2 support",
+    "Global cluster and cross-region replication",
+    "Aurora Limitless Database (sharding)",
+    "Aurora DSQL cluster support",
+    "Read replica autoscaling",
+    "Enhanced monitoring with IAM role management",
+    "Performance Insights configuration",
+    "Automated security group and VPC configuration",
+    "Secrets Manager integration for master password rotation",
+    "CloudWatch log group management",
+    "Cluster activity stream with Kinesis",
+    "Point-in-time restore and S3 import",
+    "Multi-AZ RDS cluster support"
+  ],
+  "publicApiSurface": [
+    "variable: create",
+    "variable: name",
+    "variable: engine",
+    "variable: engine_version",
+    "variable: engine_mode",
+    "variable: instances",
+    "variable: cluster_instance_class",
+    "variable: autoscaling_enabled",
+    "variable: serverlessv2_scaling_configuration",
+    "variable: scaling_configuration",
+    "variable: global_cluster_identifier",
+    "variable: security_group_ingress_rules",
+    "variable: manage_master_user_password",
+    "variable: cluster_parameter_group",
+    "variable: db_parameter_group",
+    "variable: enabled_cloudwatch_logs_exports",
+    "variable: cluster_activity_stream",
+    "variable: shard_group",
+    "output: cluster_id",
+    "output: cluster_arn",
+    "output: cluster_endpoint",
+    "output: cluster_reader_endpoint",
+    "output: cluster_master_user_secret",
+    "output: security_group_id",
+    "output: enhanced_monitoring_iam_role_arn",
+    "output: cluster_instances",
+    "output: additional_cluster_endpoints"
+  ]
+}
