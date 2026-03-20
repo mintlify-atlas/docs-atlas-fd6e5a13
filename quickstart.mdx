@@ -1,80 +1,334 @@
 ---
 title: "Quickstart"
-description: "Start building awesome documentation in minutes"
+description: "Deploy your first Aurora PostgreSQL cluster using the terraform-aws-rds-aurora module."
 ---
 
-## Get started in three steps
+<Warning>
+  Aurora clusters incur AWS charges while running. The instance classes used in this example (`db.r8g.2xlarge`, `db.r8g.large`) are not free-tier eligible. Destroy the cluster when you are done to avoid unexpected costs.
+</Warning>
 
-Get your documentation site running locally and make your first customization.
+<Steps>
+  <Step title="Prerequisites">
+    Before you begin, ensure you have the following:
 
-### Step 1: Set up your local environment
+    - **Terraform** `>= 1.11.1` installed. Verify with:
 
-<AccordionGroup>
-  <Accordion icon="copy" title="Clone your docs locally">
-    During the onboarding process, you created a GitHub repository with your docs content if you didn't already have one. You can find a link to this repository in your [dashboard](https://dashboard.mintlify.com).
-    
-    To clone the repository locally so that you can make and preview changes to your docs, follow the [Cloning a repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository) guide in the GitHub docs.
-  </Accordion>
-  <Accordion icon="rectangle-terminal" title="Start the preview server">
-    1. Install the Mintlify CLI: `npm i -g mint`
-    2. Navigate to your docs directory and run: `mint dev`
-    3. Open `http://localhost:3000` to see your docs live!
-    
-    <Tip>Your preview updates automatically as you edit files.</Tip>
-  </Accordion>
-</AccordionGroup>
+      ```bash
+      terraform version
+      ```
 
-### Step 2: Deploy your changes
+    - **AWS credentials** configured in your environment. The IAM principal needs permissions to create VPC resources, RDS clusters, IAM roles, KMS keys, CloudWatch log groups, and security groups.
 
-<AccordionGroup>
-  <Accordion icon="github" title="Install our GitHub app">
-    Install the Mintlify GitHub app from your [dashboard](https://dashboard.mintlify.com/settings/organization/github-app).
-    
-    Our GitHub app automatically deploys your changes to your docs site, so you don't need to manage deployments yourself.
-</Accordion>
-<Accordion icon="palette" title="Update your site name and colors">
-    For a first change, let's update the name and colors of your docs site.
+      ```bash
+      aws configure
+      # or set environment variables
+      export AWS_ACCESS_KEY_ID="..."
+      export AWS_SECRET_ACCESS_KEY="..."
+      export AWS_REGION="eu-west-1"
+      ```
 
-    1. Open `docs.json` in your editor.
-    2. Change the `"name"` field to your project name.
-    3. Update the `"colors"` to match your brand.
-    4. Save and see your changes instantly at `http://localhost:3000`.
+    - **AWS provider** configured in your Terraform root module:
 
-    <Tip>Try changing the primary color to see an immediate difference!</Tip>
-  </Accordion>
-</AccordionGroup>
+      ```hcl
+      terraform {
+        required_version = ">= 1.11.1"
 
-### Step 3: Go live
+        required_providers {
+          aws = {
+            source  = "hashicorp/aws"
+            version = ">= 6.28"
+          }
+        }
+      }
 
-<Accordion icon="rocket" title="Publish your docs">
-  1. Commit and push your changes.
-  2. Your docs will update and be live in moments!
-</Accordion>
+      provider "aws" {
+        region = "eu-west-1"
+      }
+      ```
+  </Step>
 
-## Next steps
+  <Step title="Write the configuration">
+    Create a directory for your configuration and add the following files. This example is taken directly from the module's [PostgreSQL example](https://github.com/terraform-aws-modules/terraform-aws-rds-aurora/tree/master/examples/postgresql) and provisions a three-instance Aurora PostgreSQL 17.5 cluster with a custom VPC, parameter groups, CloudWatch log exports, custom endpoints, and an activity stream.
 
-Now that you have your docs running, explore these key features:
+    <Tip>
+      The example sets `skip_final_snapshot = true`, which means no final snapshot is created when you destroy the cluster. This is appropriate for development and testing environments. Remove this argument or set it to `false` for production clusters.
+    </Tip>
 
-<CardGroup cols={2}>
+    <CodeGroup>
 
-<Card title="Write Content" icon="pen-to-square" href="/essentials/markdown">
-  Learn MDX syntax and start writing your documentation.
-</Card>
+    ```hcl main.tf
+    provider "aws" {
+      region = local.region
+    }
 
-<Card title="Customize style" icon="palette" href="/essentials/settings">
-  Make your docs match your brand perfectly.
-</Card>
+    data "aws_availability_zones" "available" {
+      # Exclude local zones
+      filter {
+        name   = "opt-in-status"
+        values = ["opt-in-not-required"]
+      }
+    }
 
-<Card title="Add code examples" icon="square-code" href="/essentials/code">
-  Include syntax-highlighted code blocks.
-</Card>
+    locals {
+      name   = "ex-postgresql"
+      region = "eu-west-1"
 
-<Card title="API documentation" icon="code" href="/api-reference/introduction">
-  Auto-generate API docs from OpenAPI specs.
-</Card>
+      vpc_cidr = "10.0.0.0/16"
+      azs      = slice(data.aws_availability_zones.available.names, 0, 3)
 
-</CardGroup>
+      tags = {
+        Example    = local.name
+        GithubRepo = "terraform-aws-rds-aurora"
+        GithubOrg  = "terraform-aws-modules"
+      }
+    }
 
-<Note>
-  **Need help?** See our [full documentation](https://mintlify.com/docs) or join our [community](https://mintlify.com/community).
-</Note>
+    ################################################################################
+    # RDS Aurora Module
+    ################################################################################
+
+    module "aurora" {
+      source  = "terraform-aws-modules/rds-aurora/aws"
+
+      name                        = local.name
+      engine                      = "aurora-postgresql"
+      engine_version              = "17.5"
+      master_username             = "root"
+      storage_type                = "aurora-iopt1"
+      cluster_monitoring_interval = 30
+
+      instances = {
+        1 = {
+          instance_class          = "db.r8g.2xlarge"
+          publicly_accessible     = true
+          db_parameter_group_name = "default.aurora-postgresql14"
+        }
+        2 = {
+          identifier     = "static-member-1"
+          instance_class = "db.r8g.2xlarge"
+        }
+        3 = {
+          identifier     = "excluded-member-1"
+          instance_class = "db.r8g.large"
+          promotion_tier = 15
+        }
+      }
+
+      endpoints = {
+        static = {
+          identifier     = "static-custom-endpt"
+          type           = "ANY"
+          static_members = ["static-member-1"]
+          tags           = { Endpoint = "static-members" }
+        }
+        excluded = {
+          identifier       = "excluded-custom-endpt"
+          type             = "READER"
+          excluded_members = ["excluded-member-1"]
+          tags             = { Endpoint = "excluded-members" }
+        }
+      }
+
+      vpc_id               = module.vpc.vpc_id
+      db_subnet_group_name = module.vpc.database_subnet_group_name
+      security_group_ingress_rules = {
+        private-az1 = {
+          cidr_ipv4 = element(module.vpc.private_subnets_cidr_blocks, 0)
+        }
+        private-az2 = {
+          cidr_ipv4 = element(module.vpc.private_subnets_cidr_blocks, 1)
+        }
+        private-az3 = {
+          cidr_ipv4 = element(module.vpc.private_subnets_cidr_blocks, 2)
+        }
+      }
+
+      apply_immediately   = true
+      skip_final_snapshot = true
+
+      engine_lifecycle_support = "open-source-rds-extended-support-disabled"
+
+      cluster_parameter_group = {
+        name        = local.name
+        family      = "aurora-postgresql17"
+        description = "${local.name} example cluster parameter group"
+        parameters = [
+          {
+            name         = "log_min_duration_statement"
+            value        = 4000
+            apply_method = "immediate"
+          },
+          {
+            name         = "rds.force_ssl"
+            value        = 1
+            apply_method = "pending-reboot"
+          }
+        ]
+      }
+
+      db_parameter_group = {
+        name        = local.name
+        family      = "aurora-postgresql17"
+        description = "${local.name} example DB parameter group"
+        parameters = [
+          {
+            name         = "log_min_duration_statement"
+            value        = 4000
+            apply_method = "immediate"
+          }
+        ]
+      }
+
+      enabled_cloudwatch_logs_exports = ["postgresql"]
+      create_cloudwatch_log_group     = true
+
+      cluster_activity_stream = {
+        kms_key_id = module.kms.key_id
+        mode       = "async"
+      }
+
+      tags = local.tags
+    }
+
+    ################################################################################
+    # Supporting Resources
+    ################################################################################
+
+    module "vpc" {
+      source  = "terraform-aws-modules/vpc/aws"
+      version = "~> 6.0"
+
+      name = local.name
+      cidr = local.vpc_cidr
+
+      azs              = local.azs
+      public_subnets   = [for k, v in local.azs : cidrsubnet(local.vpc_cidr, 8, k)]
+      private_subnets  = [for k, v in local.azs : cidrsubnet(local.vpc_cidr, 8, k + 3)]
+      database_subnets = [for k, v in local.azs : cidrsubnet(local.vpc_cidr, 8, k + 6)]
+
+      tags = local.tags
+    }
+
+    module "kms" {
+      source  = "terraform-aws-modules/kms/aws"
+      version = "~> 4.0"
+
+      deletion_window_in_days = 7
+      description             = "KMS key for ${local.name} cluster activity stream"
+      enable_key_rotation     = true
+      is_enabled              = true
+      key_usage               = "ENCRYPT_DECRYPT"
+
+      aliases = ["rds/${local.name}"]
+
+      tags = local.tags
+    }
+    ```
+
+    ```hcl outputs.tf
+    output "cluster_arn" {
+      description = "Amazon Resource Name (ARN) of cluster"
+      value       = module.aurora.cluster_arn
+    }
+
+    output "cluster_id" {
+      description = "The RDS Cluster Identifier"
+      value       = module.aurora.cluster_id
+    }
+
+    output "cluster_endpoint" {
+      description = "Writer endpoint for the cluster"
+      value       = module.aurora.cluster_endpoint
+    }
+
+    output "cluster_reader_endpoint" {
+      description = "A read-only endpoint for the cluster, automatically load-balanced across replicas"
+      value       = module.aurora.cluster_reader_endpoint
+    }
+
+    output "cluster_master_user_secret" {
+      description = "The generated database master user secret when manage_master_user_password is set to true"
+      value       = module.aurora.cluster_master_user_secret
+    }
+
+    output "cluster_port" {
+      description = "The database port"
+      value       = module.aurora.cluster_port
+    }
+
+    output "additional_cluster_endpoints" {
+      description = "A map of additional cluster endpoints and their attributes"
+      value       = module.aurora.additional_cluster_endpoints
+    }
+
+    output "security_group_id" {
+      description = "The security group ID of the cluster"
+      value       = module.aurora.security_group_id
+    }
+    ```
+
+    </CodeGroup>
+  </Step>
+
+  <Step title="Initialize and apply">
+    Initialize the working directory to download the module and provider, then review and apply the plan.
+
+    ```bash
+    terraform init
+    ```
+
+    Review the resources Terraform will create before applying:
+
+    ```bash
+    terraform plan
+    ```
+
+    Apply the configuration. Type `yes` when prompted to confirm:
+
+    ```bash
+    terraform apply
+    ```
+
+    Provisioning an Aurora cluster typically takes 10–15 minutes. Terraform will print output values when the apply completes.
+  </Step>
+
+  <Step title="Access the cluster endpoint">
+    After a successful apply, retrieve the connection details from the Terraform outputs:
+
+    ```bash
+    terraform output cluster_endpoint
+    terraform output cluster_reader_endpoint
+    terraform output cluster_port
+    terraform output cluster_master_user_secret
+    ```
+
+    The `cluster_endpoint` output is the writer endpoint you use for read/write connections. The `cluster_reader_endpoint` is a load-balanced read-only endpoint across all reader instances.
+
+    The master user password is managed by AWS Secrets Manager. Retrieve it with the AWS CLI using the secret ARN from the `cluster_master_user_secret` output:
+
+    ```bash
+    aws secretsmanager get-secret-value \
+      --secret-id "$(terraform output -raw cluster_master_user_secret | jq -r '.secret_arn')" \
+      --query SecretString \
+      --output text
+    ```
+
+    Connect to the cluster using the writer endpoint:
+
+    ```bash
+    psql -h "$(terraform output -raw cluster_endpoint)" \
+         -U root \
+         -p "$(terraform output -raw cluster_port)"  
+    ```
+  </Step>
+
+  <Step title="Clean up">
+    To remove all resources created by this example and stop incurring charges:
+
+    ```bash
+    terraform destroy
+    ```
+
+    Type `yes` when prompted. Because `skip_final_snapshot = true` is set in this example, no final snapshot will be created before the cluster is deleted.
+  </Step>
+</Steps>

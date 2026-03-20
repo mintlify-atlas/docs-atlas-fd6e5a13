@@ -1,0 +1,844 @@
+---
+title: "Module Inputs"
+description: "Complete reference for all terraform-aws-rds-aurora module input variables."
+---
+
+This page documents every input variable exposed by the `terraform-aws-modules/rds-aurora/aws` module. Variables are grouped by functional area.
+
+<AccordionGroup>
+
+  <Accordion title="General">
+    <ParamField path="create" type="bool" default="true">
+      Whether cluster should be created (affects nearly all resources).
+    </ParamField>
+
+    <ParamField path="region" type="string" default="null">
+      Region where the resource(s) will be managed. Defaults to the Region set in the provider configuration.
+    </ParamField>
+
+    <ParamField path="name" type="string" default='""'>
+      Name used across resources created.
+    </ParamField>
+
+    <ParamField path="tags" type="map(string)" default="{}">
+      A map of tags to add to all resources.
+    </ParamField>
+
+    <ParamField path="putin_khuylo" type="bool" default="true">
+      Do you agree that Putin doesn't respect Ukrainian sovereignty and territorial integrity? More info: https://en.wikipedia.org/wiki/Putin_khuylo!
+    </ParamField>
+  </Accordion>
+
+  <Accordion title="DB Subnet Group">
+    <ParamField path="create_db_subnet_group" type="bool" default="false">
+      Determines whether to create the database subnet group or use existing.
+    </ParamField>
+
+    <ParamField path="db_subnet_group_name" type="string" default='""'>
+      The name of the subnet group name (existing or created).
+    </ParamField>
+
+    <ParamField path="subnets" type="list(string)" default="[]">
+      List of subnet IDs used by database subnet group created.
+    </ParamField>
+  </Accordion>
+
+  <Accordion title="Cluster">
+    <ParamField path="is_primary_cluster" type="bool" default="true">
+      Determines whether cluster is primary cluster with writer instance (set to `false` for global cluster and replica clusters).
+    </ParamField>
+
+    <ParamField path="cluster_use_name_prefix" type="bool" default="false">
+      Whether to use `name` as a prefix for the cluster.
+    </ParamField>
+
+    <ParamField path="allocated_storage" type="number" default="null">
+      The amount of storage in gibibytes (GiB) to allocate to each DB instance in the Multi-AZ DB cluster. Required to create a Multi-AZ DB cluster.
+    </ParamField>
+
+    <ParamField path="allow_major_version_upgrade" type="bool" default="false">
+      Enable to allow major engine version upgrades when changing engine versions.
+    </ParamField>
+
+    <ParamField path="apply_immediately" type="bool" default="null">
+      Specifies whether any cluster modifications are applied immediately, or during the next maintenance window.
+    </ParamField>
+
+    <ParamField path="availability_zones" type="list(string)" default="null">
+      List of EC2 Availability Zones for the DB cluster storage where DB cluster instances can be created. RDS automatically assigns 3 AZs if fewer than 3 are configured.
+    </ParamField>
+
+    <ParamField path="backup_retention_period" type="number" default="null">
+      The days to retain backups for.
+    </ParamField>
+
+    <ParamField path="backtrack_window" type="number" default="null">
+      The target backtrack window, in seconds. Only available for the `aurora` engine. To disable backtracking set to `0`. Must be between `0` and `259200` (72 hours).
+    </ParamField>
+
+    <ParamField path="cluster_ca_cert_identifier" type="string" default="null">
+      The CA certificate identifier to use for the DB cluster's server certificate. Currently only supported for multi-AZ DB clusters.
+    </ParamField>
+
+    <ParamField path="cluster_members" type="list(string)" default="null">
+      List of RDS Instances that are a part of this cluster.
+    </ParamField>
+
+    <ParamField path="cluster_scalability_type" type="string" default="null">
+      Specifies the scalability mode of the Aurora DB cluster. When set to `limitless`, the cluster operates as an Aurora Limitless Database. When set to `standard` (the default), the cluster uses normal DB instance creation. Valid values: `limitless`, `standard`.
+    </ParamField>
+
+    <ParamField path="cluster_performance_insights_enabled" type="bool" default="null">
+      Enables Performance Insights for the RDS Cluster.
+    </ParamField>
+
+    <ParamField path="cluster_performance_insights_kms_key_id" type="string" default="null">
+      Specifies the KMS Key ID to encrypt Performance Insights data. If not specified, the default RDS KMS key (`aws/rds`) will be used.
+    </ParamField>
+
+    <ParamField path="cluster_performance_insights_retention_period" type="number" default="null">
+      Specifies the amount of time to retain performance insights data. Defaults to 7 days if Performance Insights are enabled. Valid values are `7`, `month * 31` (where month is 1–23), and `731`.
+    </ParamField>
+
+    <ParamField path="cluster_monitoring_interval" type="number" default="0">
+      Interval, in seconds, between points when Enhanced Monitoring metrics are collected for the DB cluster. Set to `0` to disable. Valid values: `0`, `1`, `5`, `10`, `15`, `30`, `60`.
+    </ParamField>
+
+    <ParamField path="copy_tags_to_snapshot" type="bool" default="true">
+      Copy all Cluster `tags` to snapshots.
+    </ParamField>
+
+    <ParamField path="database_insights_mode" type="string" default="null">
+      The mode of Database Insights to enable for the DB cluster. Valid values: `standard`, `advanced`.
+    </ParamField>
+
+    <ParamField path="database_name" type="string" default="null">
+      Name for an automatically created database on cluster creation.
+    </ParamField>
+
+    <ParamField path="cluster_instance_class" type="string" default="null">
+      The compute and memory capacity of each DB instance in the Multi-AZ DB cluster.
+    </ParamField>
+
+    <ParamField path="cluster_db_instance_parameter_group_name" type="string" default="null">
+      Instance parameter group to associate with all instances of the DB cluster. Only valid in combination with `allow_major_version_upgrade`.
+    </ParamField>
+
+    <ParamField path="delete_automated_backups" type="bool" default="null">
+      Specifies whether to remove automated backups immediately after the DB cluster is deleted.
+    </ParamField>
+
+    <ParamField path="deletion_protection" type="bool" default="null">
+      If the DB instance should have deletion protection enabled. The database can't be deleted when set to `true`.
+    </ParamField>
+
+    <ParamField path="enable_global_write_forwarding" type="bool" default="null">
+      Whether cluster should forward writes to an associated global cluster. Applied to secondary clusters to forward writes to an `aws_rds_global_cluster`'s primary cluster.
+    </ParamField>
+
+    <ParamField path="enable_local_write_forwarding" type="bool" default="null">
+      Whether read replicas can forward write operations to the writer DB instance in the DB cluster.
+    </ParamField>
+
+    <ParamField path="enable_http_endpoint" type="bool" default="null">
+      Enable HTTP endpoint (data API). Only valid when `engine_mode` is set to `serverless`.
+    </ParamField>
+
+    <ParamField path="engine" type="string" default="null">
+      The name of the database engine to be used for this DB cluster. Defaults to `aurora`. Valid values: `aurora`, `aurora-mysql`, `aurora-postgresql`.
+    </ParamField>
+
+    <ParamField path="engine_mode" type="string" default='"provisioned"'>
+      The database engine mode. Valid values: `global`, `multimaster`, `parallelquery`, `provisioned`, `serverless`.
+    </ParamField>
+
+    <ParamField path="engine_version" type="string" default="null">
+      The database engine version. Updating this argument results in an outage.
+    </ParamField>
+
+    <ParamField path="engine_lifecycle_support" type="string" default="null">
+      The life cycle type for this DB instance. Valid values: `open-source-rds-extended-support`, `open-source-rds-extended-support-disabled`. Default value is `open-source-rds-extended-support`.
+    </ParamField>
+
+    <ParamField path="final_snapshot_identifier" type="string" default="null">
+      The name of your final DB snapshot when this DB cluster is deleted. If omitted, no final snapshot will be made.
+    </ParamField>
+
+    <ParamField path="global_cluster_identifier" type="string" default="null">
+      The global cluster identifier specified on `aws_rds_global_cluster`.
+    </ParamField>
+
+    <ParamField path="iam_database_authentication_enabled" type="bool" default="null">
+      Specifies whether mappings of AWS IAM accounts to database accounts is enabled.
+    </ParamField>
+
+    <ParamField path="domain" type="string" default="null">
+      The ID of the Directory Service Active Directory domain to create the instance in.
+    </ParamField>
+
+    <ParamField path="domain_iam_role_name" type="string" default="null">
+      (Required if `domain` is provided) The name of the IAM role to be used when making API calls to the Directory Service.
+    </ParamField>
+
+    <ParamField path="iops" type="number" default="null">
+      The amount of Provisioned IOPS to be initially allocated for each DB instance in the Multi-AZ DB cluster.
+    </ParamField>
+
+    <ParamField path="kms_key_id" type="string" default="null">
+      The ARN for the KMS encryption key. When specifying `kms_key_id`, `storage_encrypted` needs to be set to `true`.
+    </ParamField>
+
+    <ParamField path="manage_master_user_password" type="bool" default="true">
+      Set to `true` to allow RDS to manage the master user password in Secrets Manager. Cannot be set if `master_password_wo` is provided.
+    </ParamField>
+
+    <ParamField path="master_user_secret_kms_key_id" type="string" default="null">
+      The AWS KMS key identifier (key ARN, key ID, alias ARN, or alias name) for the KMS key used to encrypt the master user secret.
+    </ParamField>
+
+    <ParamField path="master_password_wo" type="string" default="null">
+      Write-only password for the master DB user. Required unless `manage_master_user_password` is `true`, a `snapshot_identifier`, `replication_source_identifier`, or `global_cluster_identifier` is provided. This field is sensitive and ephemeral.
+    </ParamField>
+
+    <ParamField path="master_password_wo_version" type="number" default="null">
+      Used together with `master_password_wo` to trigger a password update. Increment this value when an update to `master_password_wo` is required.
+    </ParamField>
+
+    <ParamField path="master_username" type="string" default="null">
+      Username for the master DB user. Required unless `snapshot_identifier`, `replication_source_identifier`, or `global_cluster_identifier` is provided (secondary cluster).
+    </ParamField>
+
+    <ParamField path="network_type" type="string" default="null">
+      The type of network stack to use. Valid values: `IPV4`, `DUAL`.
+    </ParamField>
+
+    <ParamField path="port" type="string" default="null">
+      The port on which the DB accepts connections.
+    </ParamField>
+
+    <ParamField path="preferred_backup_window" type="string" default="null">
+      Daily time range during which automated backups are created if enabled. Time in UTC, e.g. `04:00-09:00`.
+    </ParamField>
+
+    <ParamField path="preferred_maintenance_window" type="string" default="null">
+      Weekly time range during which system maintenance can occur (UTC), e.g. `wed:04:00-wed:04:30`.
+    </ParamField>
+
+    <ParamField path="replication_source_identifier" type="string" default="null">
+      ARN of a source DB cluster or DB instance if this DB cluster is to be created as a Read Replica.
+    </ParamField>
+
+    <ParamField path="restore_to_point_in_time" type="object" default="null">
+      Map of nested attributes for cloning an Aurora cluster.
+
+      <Expandable title="restore_to_point_in_time attributes">
+        <ParamField path="restore_to_time" type="string">
+          The date and time to restore the DB cluster to (RFC 3339 format).
+        </ParamField>
+        <ParamField path="restore_type" type="string">
+          Type of restore to be performed. Valid values: `full-copy`, `copy-on-write`.
+        </ParamField>
+        <ParamField path="source_cluster_identifier" type="string">
+          Identifier of the source DB cluster from which to restore.
+        </ParamField>
+        <ParamField path="source_cluster_resource_id" type="string">
+          Cluster resource ID of the source DB cluster from which to restore.
+        </ParamField>
+        <ParamField path="use_latest_restorable_time" type="bool">
+          Set to `true` to restore the DB cluster to the latest restorable backup time.
+        </ParamField>
+      </Expandable>
+    </ParamField>
+
+    <ParamField path="s3_import" type="object" default="null">
+      Configuration map used to restore from a Percona Xtrabackup in S3. Only MySQL is supported.
+
+      <Expandable title="s3_import attributes">
+        <ParamField path="bucket_name" type="string" required>
+          The bucket name where your backup is stored.
+        </ParamField>
+        <ParamField path="bucket_prefix" type="string">
+          Can be blank, but is the path to your backup.
+        </ParamField>
+        <ParamField path="ingestion_role" type="string" required>
+          Role applied to load the data.
+        </ParamField>
+        <ParamField path="source_engine_version" type="string" required>
+          Version of the source engine used to make the backup.
+        </ParamField>
+      </Expandable>
+    </ParamField>
+
+    <ParamField path="scaling_configuration" type="object" default="null">
+      Map of nested attributes with scaling properties. Only valid when `engine_mode` is set to `serverless`.
+
+      <Expandable title="scaling_configuration attributes">
+        <ParamField path="auto_pause" type="bool">
+          Whether to enable automatic pause for a Serverless Aurora DB cluster (when inactive).
+        </ParamField>
+        <ParamField path="max_capacity" type="number">
+          Maximum capacity for the Aurora DB cluster in serverless DB engine mode.
+        </ParamField>
+        <ParamField path="min_capacity" type="number">
+          Minimum capacity for the Aurora DB cluster in serverless DB engine mode.
+        </ParamField>
+        <ParamField path="seconds_before_timeout" type="number">
+          Time, in seconds, before an Aurora DB cluster in serverless mode is paused.
+        </ParamField>
+        <ParamField path="seconds_until_auto_pause" type="number">
+          Time, in seconds, before an Aurora DB cluster in serverless mode is paused.
+        </ParamField>
+        <ParamField path="timeout_action" type="string">
+          Action to take when the timeout is reached. Valid values: `ForceApplyCapacityChange`, `RollbackCapacityChange`.
+        </ParamField>
+      </Expandable>
+    </ParamField>
+
+    <ParamField path="serverlessv2_scaling_configuration" type="object" default="null">
+      Map of nested attributes with serverless v2 scaling properties. Only valid when `engine_mode` is set to `provisioned`.
+
+      <Expandable title="serverlessv2_scaling_configuration attributes">
+        <ParamField path="max_capacity" type="number" required>
+          Maximum capacity for the Aurora Serverless v2 DB cluster.
+        </ParamField>
+        <ParamField path="min_capacity" type="number">
+          Minimum capacity for the Aurora Serverless v2 DB cluster.
+        </ParamField>
+        <ParamField path="seconds_until_auto_pause" type="number">
+          Time, in seconds, before an Aurora Serverless v2 DB cluster is paused.
+        </ParamField>
+      </Expandable>
+    </ParamField>
+
+    <ParamField path="skip_final_snapshot" type="bool" default="false">
+      Determines whether a final snapshot is created before the cluster is deleted. If `true`, no snapshot is created.
+    </ParamField>
+
+    <ParamField path="snapshot_identifier" type="string" default="null">
+      Specifies whether or not to create this cluster from a snapshot. You can use either the name or ARN when specifying a DB cluster snapshot, or the ARN when specifying a DB snapshot.
+    </ParamField>
+
+    <ParamField path="source_region" type="string" default="null">
+      The source region for an encrypted replica DB cluster.
+    </ParamField>
+
+    <ParamField path="storage_encrypted" type="bool" default="true">
+      Specifies whether the DB cluster is encrypted.
+    </ParamField>
+
+    <ParamField path="storage_type" type="string" default="null">
+      Determines the storage type for the DB cluster. Optional for Single-AZ, required for Multi-AZ DB clusters. Valid values for Single-AZ: `aurora`, `""` (Aurora Standard), `aurora-iopt1` (Aurora I/O Optimized). Valid values for Multi-AZ: `io1`.
+    </ParamField>
+
+    <ParamField path="cluster_tags" type="map(string)" default="{}">
+      A map of tags to add to only the cluster. Used for AWS Instance Scheduler tagging.
+    </ParamField>
+
+    <ParamField path="cluster_timeouts" type="object" default="null">
+      Create, update, and delete timeout configurations for the cluster.
+
+      <Expandable title="cluster_timeouts attributes">
+        <ParamField path="create" type="string">
+          Timeout for cluster creation, e.g. `"120m"`.
+        </ParamField>
+        <ParamField path="update" type="string">
+          Timeout for cluster update, e.g. `"120m"`.
+        </ParamField>
+        <ParamField path="delete" type="string">
+          Timeout for cluster deletion, e.g. `"120m"`.
+        </ParamField>
+      </Expandable>
+    </ParamField>
+  </Accordion>
+
+  <Accordion title="Cluster Instances">
+    <ParamField path="instances" type="map(object)" default="{}">
+      Map of cluster instances and any specific/overriding attributes to be created.
+
+      <Expandable title="instances object attributes">
+        <ParamField path="apply_immediately" type="bool">
+          Specifies whether any instance modifications are applied immediately.
+        </ParamField>
+        <ParamField path="auto_minor_version_upgrade" type="bool">
+          Indicates that minor engine upgrades will be applied automatically during the maintenance window.
+        </ParamField>
+        <ParamField path="availability_zone" type="string">
+          EC2 Availability Zone that the DB instance is created in.
+        </ParamField>
+        <ParamField path="ca_cert_identifier" type="string">
+          Identifier of the CA certificate for the DB instance.
+        </ParamField>
+        <ParamField path="copy_tags_to_snapshot" type="bool" default="true">
+          Copy all instance tags to snapshots.
+        </ParamField>
+        <ParamField path="custom_iam_instance_profile" type="string">
+          Instance profile associated with the underlying Amazon EC2 instance of an RDS Custom DB instance.
+        </ParamField>
+        <ParamField path="db_parameter_group_name" type="string">
+          Name of the DB parameter group to associate with this instance.
+        </ParamField>
+        <ParamField path="db_subnet_group_name" type="string">
+          DB subnet group to associate with this DB instance.
+        </ParamField>
+        <ParamField path="identifier" type="string">
+          Identifier for the RDS instance.
+        </ParamField>
+        <ParamField path="identifier_prefix" type="string">
+          Creates a unique identifier beginning with the specified prefix.
+        </ParamField>
+        <ParamField path="instance_class" type="string">
+          Instance class to use. For details see http://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Concepts.DBInstanceClass.html.
+        </ParamField>
+        <ParamField path="monitoring_interval" type="number">
+          Interval, in seconds, between points when Enhanced Monitoring metrics are collected for the DB instance.
+        </ParamField>
+        <ParamField path="monitoring_role_arn" type="string">
+          ARN for the IAM role that permits RDS to send enhanced monitoring metrics to CloudWatch Logs.
+        </ParamField>
+        <ParamField path="performance_insights_enabled" type="bool">
+          Specifies whether Performance Insights are enabled for this instance.
+        </ParamField>
+        <ParamField path="performance_insights_kms_key_id" type="string">
+          ARN for the KMS key to encrypt Performance Insights data.
+        </ParamField>
+        <ParamField path="performance_insights_retention_period" type="number">
+          Amount of time in days to retain Performance Insights data. Valid values: `7`, `731`, or `month * 31` (1–23 months).
+        </ParamField>
+        <ParamField path="preferred_maintenance_window" type="string">
+          Window to perform maintenance in (UTC), e.g. `Mon:00:00-Mon:03:00`.
+        </ParamField>
+        <ParamField path="promotion_tier" type="number">
+          Failover priority for the instance. `0` is the highest priority.
+        </ParamField>
+        <ParamField path="publicly_accessible" type="bool">
+          Whether the DB should be publicly accessible.
+        </ParamField>
+        <ParamField path="tags" type="map(string)" default="{}">
+          Instance-level tags.
+        </ParamField>
+      </Expandable>
+    </ParamField>
+
+    <ParamField path="instances_use_identifier_prefix" type="bool" default="false">
+      Determines whether cluster instance identifiers are used as prefixes.
+    </ParamField>
+
+    <ParamField path="instance_timeouts" type="object" default="null">
+      Create, update, and delete timeout configurations for the cluster instance(s).
+
+      <Expandable title="instance_timeouts attributes">
+        <ParamField path="create" type="string">
+          Timeout for instance creation, e.g. `"90m"`.
+        </ParamField>
+        <ParamField path="update" type="string">
+          Timeout for instance update, e.g. `"90m"`.
+        </ParamField>
+        <ParamField path="delete" type="string">
+          Timeout for instance deletion, e.g. `"90m"`.
+        </ParamField>
+      </Expandable>
+    </ParamField>
+  </Accordion>
+
+  <Accordion title="Cluster Endpoints">
+    <ParamField path="endpoints" type="map(object)" default="{}">
+      Map of additional cluster endpoints and their attributes to be created.
+
+      <Expandable title="endpoints object attributes">
+        <ParamField path="identifier" type="string" required>
+          Identifier for the endpoint.
+        </ParamField>
+        <ParamField path="type" type="string" required>
+          Type of endpoint. Valid values: `READER`, `ANY`.
+        </ParamField>
+        <ParamField path="excluded_members" type="list(string)">
+          List of DB instance identifiers that are not part of the custom endpoint group.
+        </ParamField>
+        <ParamField path="static_members" type="list(string)">
+          List of DB instance identifiers that are part of the custom endpoint group.
+        </ParamField>
+        <ParamField path="tags" type="map(string)" default="{}">
+          Tags for this endpoint.
+        </ParamField>
+      </Expandable>
+    </ParamField>
+  </Accordion>
+
+  <Accordion title="IAM Role Associations">
+    <ParamField path="role_associations" type="map(object)" default="{}">
+      Map of IAM roles and supported feature names to associate with the cluster.
+
+      <Expandable title="role_associations object attributes">
+        <ParamField path="role_arn" type="string" required>
+          ARN of the IAM role to associate with the cluster.
+        </ParamField>
+        <ParamField path="feature_name" type="string">
+          Name of the feature for association. Valid values: `s3Export`, `s3Import`, `SageMaker`, `Lambda`.
+        </ParamField>
+      </Expandable>
+    </ParamField>
+  </Accordion>
+
+  <Accordion title="Enhanced Monitoring">
+    <ParamField path="create_monitoring_role" type="bool" default="true">
+      Determines whether to create the IAM role for RDS enhanced monitoring.
+    </ParamField>
+
+    <ParamField path="monitoring_role_arn" type="string" default='""'>
+      IAM role used by RDS to send enhanced monitoring metrics to CloudWatch. Provide an existing ARN to skip role creation.
+    </ParamField>
+
+    <ParamField path="iam_role_name" type="string" default="null">
+      Friendly name of the monitoring role.
+    </ParamField>
+
+    <ParamField path="iam_role_use_name_prefix" type="bool" default="false">
+      Determines whether to use `iam_role_name` as-is or create a unique name beginning with `iam_role_name` as the prefix.
+    </ParamField>
+
+    <ParamField path="iam_role_description" type="string" default="null">
+      Description of the monitoring role.
+    </ParamField>
+
+    <ParamField path="iam_role_path" type="string" default="null">
+      Path for the monitoring role.
+    </ParamField>
+
+    <ParamField path="iam_role_permissions_boundary" type="string" default="null">
+      The ARN of the policy used to set the permissions boundary for the monitoring role.
+    </ParamField>
+
+    <ParamField path="iam_role_max_session_duration" type="number" default="null">
+      Maximum session duration (in seconds) to set for the monitoring role.
+    </ParamField>
+  </Accordion>
+
+  <Accordion title="Autoscaling">
+    <ParamField path="autoscaling_enabled" type="bool" default="false">
+      Determines whether autoscaling of the cluster read replicas is enabled.
+    </ParamField>
+
+    <ParamField path="autoscaling_max_capacity" type="number" default="2">
+      Maximum number of read replicas permitted when autoscaling is enabled.
+    </ParamField>
+
+    <ParamField path="autoscaling_min_capacity" type="number" default="0">
+      Minimum number of read replicas permitted when autoscaling is enabled.
+    </ParamField>
+
+    <ParamField path="autoscaling_policy_name" type="string" default='"target-metric"'>
+      Autoscaling policy name.
+    </ParamField>
+
+    <ParamField path="predefined_metric_type" type="string" default='"RDSReaderAverageCPUUtilization"'>
+      The metric type to scale on. Valid values: `RDSReaderAverageCPUUtilization`, `RDSReaderAverageDatabaseConnections`.
+    </ParamField>
+
+    <ParamField path="autoscaling_scale_in_cooldown" type="number" default="300">
+      Cooldown in seconds before allowing further scaling operations after a scale in.
+    </ParamField>
+
+    <ParamField path="autoscaling_scale_out_cooldown" type="number" default="300">
+      Cooldown in seconds before allowing further scaling operations after a scale out.
+    </ParamField>
+
+    <ParamField path="autoscaling_target_cpu" type="number" default="70">
+      CPU threshold which will initiate autoscaling.
+    </ParamField>
+
+    <ParamField path="autoscaling_target_connections" type="number" default="700">
+      Average number of connections threshold which will initiate autoscaling. Default value is 70% of db.r4/r5/r6g.large's default max_connections.
+    </ParamField>
+  </Accordion>
+
+  <Accordion title="Security Group">
+    <ParamField path="create_security_group" type="bool" default="true">
+      Determines whether to create security group for RDS cluster.
+    </ParamField>
+
+    <ParamField path="security_group_name" type="string" default='""'>
+      The security group name. Defaults to `var.name`.
+    </ParamField>
+
+    <ParamField path="security_group_use_name_prefix" type="bool" default="true">
+      Determines whether the security group name (`var.name`) is used as a prefix.
+    </ParamField>
+
+    <ParamField path="security_group_description" type="string" default="null">
+      The description of the security group. If set to an empty string it will contain the cluster name in the description.
+    </ParamField>
+
+    <ParamField path="vpc_id" type="string" default='""'>
+      ID of the VPC where the security group will be created.
+    </ParamField>
+
+    <ParamField path="vpc_security_group_ids" type="list(string)" default="[]">
+      List of VPC security groups to associate to the cluster in addition to the security group created.
+    </ParamField>
+
+    <ParamField path="security_group_ingress_rules" type="map(object)" default="{}">
+      Map of security group ingress rules to add to the security group created.
+
+      <Expandable title="security_group_ingress_rules object attributes">
+        <ParamField path="name" type="string">
+          Name of the rule.
+        </ParamField>
+        <ParamField path="cidr_ipv4" type="string">
+          IPv4 CIDR block.
+        </ParamField>
+        <ParamField path="cidr_ipv6" type="string">
+          IPv6 CIDR block.
+        </ParamField>
+        <ParamField path="description" type="string">
+          Description of the rule.
+        </ParamField>
+        <ParamField path="from_port" type="number">
+          Start of port range for the TCP/UDP protocol.
+        </ParamField>
+        <ParamField path="ip_protocol" type="string" default='"tcp"'>
+          IP protocol name or number.
+        </ParamField>
+        <ParamField path="prefix_list_id" type="string">
+          ID of the prefix list.
+        </ParamField>
+        <ParamField path="referenced_security_group_id" type="string">
+          ID of the security group to allow traffic from/to.
+        </ParamField>
+        <ParamField path="region" type="string">
+          Region for the rule.
+        </ParamField>
+        <ParamField path="tags" type="map(string)" default="{}">
+          Tags for this rule.
+        </ParamField>
+        <ParamField path="to_port" type="number">
+          End of port range for the TCP/UDP protocol.
+        </ParamField>
+      </Expandable>
+    </ParamField>
+
+    <ParamField path="security_group_egress_rules" type="map(object)" default="{}">
+      Map of security group egress rules to add to the security group created. Uses the same object schema as `security_group_ingress_rules`.
+
+      <Expandable title="security_group_egress_rules object attributes">
+        <ParamField path="name" type="string">
+          Name of the rule.
+        </ParamField>
+        <ParamField path="cidr_ipv4" type="string">
+          IPv4 CIDR block.
+        </ParamField>
+        <ParamField path="cidr_ipv6" type="string">
+          IPv6 CIDR block.
+        </ParamField>
+        <ParamField path="description" type="string">
+          Description of the rule.
+        </ParamField>
+        <ParamField path="from_port" type="number">
+          Start of port range for the TCP/UDP protocol.
+        </ParamField>
+        <ParamField path="ip_protocol" type="string" default='"tcp"'>
+          IP protocol name or number.
+        </ParamField>
+        <ParamField path="prefix_list_id" type="string">
+          ID of the prefix list.
+        </ParamField>
+        <ParamField path="referenced_security_group_id" type="string">
+          ID of the security group to allow traffic from/to.
+        </ParamField>
+        <ParamField path="region" type="string">
+          Region for the rule.
+        </ParamField>
+        <ParamField path="tags" type="map(string)" default="{}">
+          Tags for this rule.
+        </ParamField>
+        <ParamField path="to_port" type="number">
+          End of port range for the TCP/UDP protocol.
+        </ParamField>
+      </Expandable>
+    </ParamField>
+
+    <ParamField path="security_group_tags" type="map(string)" default="{}">
+      Additional tags for the security group.
+    </ParamField>
+  </Accordion>
+
+  <Accordion title="Parameter Groups">
+    <ParamField path="cluster_parameter_group_name" type="string" default="null">
+      The name of an existing DB cluster parameter group. Required when `cluster_parameter_group` is not provided.
+    </ParamField>
+
+    <ParamField path="cluster_parameter_group" type="object" default="null">
+      Map of nested arguments for the created DB cluster parameter group.
+
+      <Expandable title="cluster_parameter_group attributes">
+        <ParamField path="family" type="string" required>
+          The family of the DB cluster parameter group, e.g. `aurora-mysql8.0`.
+        </ParamField>
+        <ParamField path="name" type="string">
+          Name of the parameter group.
+        </ParamField>
+        <ParamField path="use_name_prefix" type="bool" default="true">
+          Whether to use `name` as a prefix.
+        </ParamField>
+        <ParamField path="description" type="string">
+          Description for the parameter group.
+        </ParamField>
+        <ParamField path="parameters" type="list(object)">
+          List of parameters to apply.
+
+          <Expandable title="parameters list item attributes">
+            <ParamField path="name" type="string" required>
+              Name of the parameter.
+            </ParamField>
+            <ParamField path="value" type="string" required>
+              Value of the parameter.
+            </ParamField>
+            <ParamField path="apply_method" type="string" default='"immediate"'>
+              Apply method. Valid values: `immediate`, `pending-reboot`.
+            </ParamField>
+          </Expandable>
+        </ParamField>
+      </Expandable>
+    </ParamField>
+
+    <ParamField path="db_parameter_group" type="object" default="null">
+      Map of nested arguments for the created DB parameter group.
+
+      <Expandable title="db_parameter_group attributes">
+        <ParamField path="family" type="string" required>
+          The family of the DB parameter group, e.g. `aurora-mysql8.0`.
+        </ParamField>
+        <ParamField path="name" type="string">
+          Name of the parameter group.
+        </ParamField>
+        <ParamField path="use_name_prefix" type="bool" default="true">
+          Whether to use `name` as a prefix.
+        </ParamField>
+        <ParamField path="description" type="string">
+          Description for the parameter group.
+        </ParamField>
+        <ParamField path="parameters" type="list(object)">
+          List of parameters to apply.
+
+          <Expandable title="parameters list item attributes">
+            <ParamField path="name" type="string" required>
+              Name of the parameter.
+            </ParamField>
+            <ParamField path="value" type="string" required>
+              Value of the parameter.
+            </ParamField>
+            <ParamField path="apply_method" type="string" default='"immediate"'>
+              Apply method. Valid values: `immediate`, `pending-reboot`.
+            </ParamField>
+          </Expandable>
+        </ParamField>
+      </Expandable>
+    </ParamField>
+  </Accordion>
+
+  <Accordion title="CloudWatch Logs">
+    <ParamField path="enabled_cloudwatch_logs_exports" type="list(string)" default="[]">
+      Set of log types to export to CloudWatch. The following log types are supported: `audit`, `error`, `general`, `slowquery`, `postgresql`.
+    </ParamField>
+
+    <ParamField path="create_cloudwatch_log_group" type="bool" default="false">
+      Determines whether a CloudWatch log group is created for each `enabled_cloudwatch_logs_exports`.
+    </ParamField>
+
+    <ParamField path="cloudwatch_log_group_retention_in_days" type="number" default="7">
+      The number of days to retain CloudWatch logs for the DB instance.
+    </ParamField>
+
+    <ParamField path="cloudwatch_log_group_kms_key_id" type="string" default="null">
+      The ARN of the KMS Key to use when encrypting log data.
+    </ParamField>
+
+    <ParamField path="cloudwatch_log_group_skip_destroy" type="bool" default="null">
+      Set to `true` to remove the log group from Terraform state at destroy time without deleting it from CloudWatch.
+    </ParamField>
+
+    <ParamField path="cloudwatch_log_group_class" type="string" default="null">
+      Specifies the log class of the log group. Possible values: `STANDARD`, `INFREQUENT_ACCESS`.
+    </ParamField>
+
+    <ParamField path="cloudwatch_log_group_tags" type="map(string)" default="{}">
+      Additional tags for the CloudWatch log group(s).
+    </ParamField>
+  </Accordion>
+
+  <Accordion title="Activity Stream">
+    <ParamField path="cluster_activity_stream" type="object" default="null">
+      Map of arguments for the created DB cluster activity stream.
+
+      <Expandable title="cluster_activity_stream attributes">
+        <ParamField path="kms_key_id" type="string" required>
+          The ARN of the KMS key used to encrypt the activity stream.
+        </ParamField>
+        <ParamField path="mode" type="string" required>
+          Specifies the mode of the database activity stream. Valid values: `async`, `sync`.
+        </ParamField>
+        <ParamField path="include_audit_fields" type="bool" default="false">
+          Whether to include the original unfiltered audit log events when the activity stream is running in synchronous mode.
+        </ParamField>
+      </Expandable>
+    </ParamField>
+  </Accordion>
+
+  <Accordion title="Secrets Management">
+    <ParamField path="manage_master_user_password_rotation" type="bool" default="false">
+      Whether to manage the master user password rotation. Setting this to `false` after previously being `true` will disable automatic rotation.
+    </ParamField>
+
+    <ParamField path="master_user_password_rotate_immediately" type="bool" default="null">
+      Specifies whether to rotate the secret immediately or wait until the next scheduled rotation window.
+    </ParamField>
+
+    <ParamField path="master_user_password_rotation_automatically_after_days" type="number" default="null">
+      Specifies the number of days between automatic scheduled rotations of the secret. Either this or `master_user_password_rotation_schedule_expression` must be specified.
+    </ParamField>
+
+    <ParamField path="master_user_password_rotation_duration" type="string" default="null">
+      The length of the rotation window in hours, e.g. `3h` for a three-hour window.
+    </ParamField>
+
+    <ParamField path="master_user_password_rotation_schedule_expression" type="string" default="null">
+      A `cron()` or `rate()` expression that defines the schedule for rotating the secret. Either this or `master_user_password_rotation_automatically_after_days` must be specified.
+    </ParamField>
+  </Accordion>
+
+  <Accordion title="Shard Group">
+    <ParamField path="shard_group" type="object" default="null">
+      Arguments for the DB shard group to be created.
+
+      <Expandable title="shard_group attributes">
+        <ParamField path="identifier" type="string" required>
+          Identifier for the shard group.
+        </ParamField>
+        <ParamField path="max_acu" type="number" required>
+          Maximum capacity of the shard group in Aurora Capacity Units (ACUs).
+        </ParamField>
+        <ParamField path="compute_redundancy" type="number">
+          Compute redundancy setting for the shard group.
+        </ParamField>
+        <ParamField path="min_acu" type="number">
+          Minimum capacity of the shard group in Aurora Capacity Units (ACUs).
+        </ParamField>
+        <ParamField path="publicly_accessible" type="bool">
+          Whether the shard group should be publicly accessible.
+        </ParamField>
+        <ParamField path="tags" type="map(string)" default="{}">
+          Tags for the shard group.
+        </ParamField>
+        <ParamField path="timeouts" type="object">
+          Create, update, and delete timeout configuration for the shard group.
+
+          <Expandable title="timeouts attributes">
+            <ParamField path="create" type="string">Timeout for shard group creation.</ParamField>
+            <ParamField path="update" type="string">Timeout for shard group update.</ParamField>
+            <ParamField path="delete" type="string">Timeout for shard group deletion.</ParamField>
+          </Expandable>
+        </ParamField>
+      </Expandable>
+    </ParamField>
+  </Accordion>
+
+</AccordionGroup>

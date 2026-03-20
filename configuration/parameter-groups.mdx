@@ -1,0 +1,184 @@
+---
+title: "Parameter Groups"
+description: Cluster and instance parameter group configuration
+---
+
+Aurora uses two types of parameter groups:
+
+- **Cluster parameter group** (`aws_rds_cluster_parameter_group`) — applies to the entire cluster and engine-level settings.
+- **DB parameter group** (`aws_db_parameter_group`) — applies per-instance and controls instance-level settings.
+
+The module creates both when the corresponding variable is set. To use an existing parameter group instead, provide its name directly.
+
+## Cluster parameter group
+
+Set the `cluster_parameter_group` variable to create a new cluster parameter group:
+
+<ParamField path="cluster_parameter_group" type="object" default="null">
+  Configuration for the cluster parameter group. When set to `null` (default), no group is created.
+
+  - `family` (**required**) — The parameter group family, e.g. `aurora-postgresql17`, `aurora-mysql8.0`.
+  - `name` (optional) — Name for the group. Defaults to `var.name`.
+  - `use_name_prefix` (optional, default `true`) — Use the name as a prefix for a unique generated name.
+  - `description` (optional) — Description. Defaults to `"<family> for Aurora cluster <name>"`.
+  - `parameters` (optional) — List of parameter objects. Each has:
+    - `name` — parameter name
+    - `value` — parameter value
+    - `apply_method` (optional, default `"immediate"`) — `"immediate"` or `"pending-reboot"`
+</ParamField>
+
+To use an **existing** cluster parameter group instead:
+
+<ParamField path="cluster_parameter_group_name" type="string" default="null">
+  Name of an existing cluster parameter group to attach. Use this when `cluster_parameter_group` is `null`.
+</ParamField>
+
+## DB parameter group
+
+Set the `db_parameter_group` variable to create a new DB parameter group applied to all instances:
+
+<ParamField path="db_parameter_group" type="object" default="null">
+  Configuration for the DB (instance-level) parameter group. When set to `null` (default), no group is created.
+
+  Same structure as `cluster_parameter_group`: `family`, `name`, `use_name_prefix`, `description`, and `parameters`.
+</ParamField>
+
+To use a **different parameter group per instance**, set `db_parameter_group_name` in the `instances` map:
+
+```hcl
+instances = {
+  1 = {
+    instance_class          = "db.r8g.2xlarge"
+    publicly_accessible     = true
+    db_parameter_group_name = "default.aurora-postgresql14"
+  }
+  2 = {
+    identifier     = "static-member-1"
+    instance_class = "db.r8g.2xlarge"
+    # uses the db_parameter_group created by the module
+  }
+}
+```
+
+<Note>
+  **`immediate` vs `pending-reboot`** — Use `apply_method = "immediate"` for parameters that can be changed without a restart (dynamic parameters). Use `apply_method = "pending-reboot"` for static parameters that require a database restart to take effect. Applying the wrong method for a static parameter will result in an error from the AWS API.
+</Note>
+
+## Major version upgrades
+
+When performing a major engine version upgrade, you can specify a parameter group that applies to all instances during the upgrade:
+
+<ParamField path="allow_major_version_upgrade" type="bool" default="false">
+  Enable major engine version upgrades when changing `engine_version`.
+</ParamField>
+
+<ParamField path="cluster_db_instance_parameter_group_name" type="string" default="null">
+  Instance parameter group to associate with all instances during a major version upgrade. Only valid when `allow_major_version_upgrade` is `true`.
+</ParamField>
+
+## Common parameter families
+
+| Engine | Family examples |
+|--------|----------------|
+| Aurora PostgreSQL 17 | `aurora-postgresql17` |
+| Aurora PostgreSQL 16 | `aurora-postgresql16` |
+| Aurora PostgreSQL 14 | `aurora-postgresql14` |
+| Aurora MySQL 8.0 | `aurora-mysql8.0` |
+
+## Examples
+
+<Tabs>
+  <Tab title="PostgreSQL">
+    Taken from the `postgresql` example — sets a slow query log threshold and enforces SSL:
+
+    ```hcl
+    module "aurora" {
+      source = "terraform-aws-modules/rds-aurora/aws"
+
+      name           = "ex-postgresql"
+      engine         = "aurora-postgresql"
+      engine_version = "17.5"
+
+      cluster_parameter_group = {
+        name        = "ex-postgresql"
+        family      = "aurora-postgresql17"
+        description = "ex-postgresql example cluster parameter group"
+        parameters = [
+          {
+            name         = "log_min_duration_statement"
+            value        = 4000
+            apply_method = "immediate"
+          },
+          {
+            name         = "rds.force_ssl"
+            value        = 1
+            apply_method = "pending-reboot"
+          }
+        ]
+      }
+
+      db_parameter_group = {
+        name        = "ex-postgresql"
+        family      = "aurora-postgresql17"
+        description = "ex-postgresql example DB parameter group"
+        parameters = [
+          {
+            name         = "log_min_duration_statement"
+            value        = 4000
+            apply_method = "immediate"
+          }
+        ]
+      }
+    }
+    ```
+  </Tab>
+  <Tab title="MySQL">
+    Cluster and instance parameter groups for Aurora MySQL 8.0:
+
+    ```hcl
+    module "aurora" {
+      source = "terraform-aws-modules/rds-aurora/aws"
+
+      name           = "ex-mysql"
+      engine         = "aurora-mysql"
+      engine_version = "8.0.mysql_aurora.3.05.2"
+
+      cluster_parameter_group = {
+        name        = "ex-mysql-cluster"
+        family      = "aurora-mysql8.0"
+        description = "ex-mysql example cluster parameter group"
+        parameters = [
+          {
+            name         = "character_set_server"
+            value        = "utf8mb4"
+            apply_method = "immediate"
+          },
+          {
+            name         = "innodb_file_per_table"
+            value        = 1
+            apply_method = "pending-reboot"
+          }
+        ]
+      }
+
+      db_parameter_group = {
+        name        = "ex-mysql-instance"
+        family      = "aurora-mysql8.0"
+        description = "ex-mysql example DB parameter group"
+        parameters = [
+          {
+            name         = "max_connections"
+            value        = 2000
+            apply_method = "pending-reboot"
+          },
+          {
+            name         = "slow_query_log"
+            value        = 1
+            apply_method = "immediate"
+          }
+        ]
+      }
+    }
+    ```
+  </Tab>
+</Tabs>

@@ -1,0 +1,92 @@
+---
+title: "Introduction"
+description: "An overview of the terraform-aws-rds-aurora module, its features, and requirements."
+---
+
+The `terraform-aws-modules/rds-aurora/aws` module creates and manages AWS Aurora RDS clusters using Terraform. It handles the full lifecycle of an Aurora cluster — provisioning instances, security groups, subnet groups, parameter groups, IAM roles for enhanced monitoring, CloudWatch log groups, autoscaling policies, and custom endpoints — through a single, well-tested module interface.
+
+Use this module when you need a production-ready Aurora cluster without writing and maintaining all the underlying resource definitions yourself.
+
+## Available features
+
+<CardGroup cols={2}>
+  <Card title="Autoscaling of read-replicas" icon="chart-line">
+    Automatically scale Aurora read replicas up and down based on CPU utilization or connection count targets.
+  </Card>
+  <Card title="Global cluster" icon="globe">
+    Deploy multi-region Aurora global clusters with a primary writer and cross-region read replicas.
+  </Card>
+  <Card title="Enhanced monitoring" icon="monitor">
+    Emit high-frequency OS-level metrics to CloudWatch via an automatically provisioned IAM role.
+  </Card>
+  <Card title="Serverless cluster (v1 and v2)" icon="bolt">
+    Run Aurora Serverless v1 (scaling configuration) or v2 (serverlessv2 scaling configuration) clusters that scale to zero during idle periods.
+  </Card>
+  <Card title="Import from S3" icon="arrow-down-to-bracket">
+    Restore a MySQL cluster from a Percona Xtrabackup stored in S3 using the `s3_import` argument.
+  </Card>
+  <Card title="Fine grained control of individual cluster instances" icon="sliders">
+    Override instance class, parameter group, promotion tier, and other attributes per instance using the `instances` map.
+  </Card>
+  <Card title="Custom endpoints" icon="network-wired">
+    Create additional cluster endpoints targeting specific static members or excluding specific instances for mixed-workload routing.
+  </Card>
+  <Card title="RDS multi-AZ support" icon="server">
+    Provision multi-AZ RDS clusters (non-Aurora engine) using the same module interface.
+  </Card>
+  <Card title="Aurora Limitless" icon="infinity">
+    Deploy Aurora Limitless clusters with shard group configuration for horizontally scalable workloads.
+  </Card>
+  <Card title="Aurora DSQL cluster" icon="database">
+    Create Aurora DSQL clusters for distributed SQL with active-active multi-region support.
+  </Card>
+</CardGroup>
+
+## Requirements
+
+<Note>
+  **Terraform** `>= 1.11.1` and the **AWS provider** `>= 6.28` are required.
+
+  ```hcl
+  terraform {
+    required_version = ">= 1.11.1"
+
+    required_providers {
+      aws = {
+        source  = "hashicorp/aws"
+        version = ">= 6.28"
+      }
+    }
+  }
+  ```
+</Note>
+
+## Module source
+
+Reference this module in your Terraform configuration using the Terraform Registry source address:
+
+```hcl
+module "aurora" {
+  source  = "terraform-aws-modules/rds-aurora/aws"
+  version = "~> 10.0"
+
+  # ... configuration
+}
+```
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Quickstart" icon="rocket" href="/quickstart">
+    Deploy your first Aurora PostgreSQL cluster in minutes with a complete working example.
+  </Card>
+  <Card title="PostgreSQL example" icon="elephant" href="/guides/postgresql">
+    A full PostgreSQL cluster with custom endpoints, parameter groups, activity streaming, and CloudWatch logs.
+  </Card>
+  <Card title="MySQL example" icon="database" href="/guides/mysql">
+    A simple Aurora MySQL cluster demonstrating the minimal required configuration.
+  </Card>
+  <Card title="Autoscaling" icon="chart-line" href="/guides/autoscaling">
+    Configure read-replica autoscaling for variable workloads.
+  </Card>
+</CardGroup>

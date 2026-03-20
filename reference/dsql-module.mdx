@@ -1,0 +1,187 @@
+---
+title: "DSQL Submodule"
+description: "Reference for the Aurora DSQL cluster submodule, which creates aws_dsql_cluster and optionally aws_dsql_cluster_peering resources."
+---
+
+<Note>
+  This is a **separate submodule** — `modules/dsql` — distinct from the main Aurora module. It provisions Amazon Aurora DSQL clusters and does not share inputs or outputs with the root `terraform-aws-rds-aurora` module.
+</Note>
+
+## Overview
+
+The DSQL submodule creates and manages:
+
+- **`aws_dsql_cluster`** — an Aurora DSQL cluster with optional KMS encryption, deletion protection, and multi-region configuration.
+- **`aws_dsql_cluster_peering`** (optional) — peering between two DSQL clusters in different regions, enabling a multi-region active-active topology.
+
+Set `witness_region` to convert a single-region cluster into a multi-region cluster. Set `create_cluster_peering = true` and supply the peer cluster ARNs in `clusters` to complete the peering relationship.
+
+## Module source
+
+```hcl
+module "dsql" {
+  source  = "terraform-aws-modules/rds-aurora/aws//modules/dsql"
+  version = "~> 10.0"
+}
+```
+
+## Resources created
+
+| Resource | Condition |
+|---|---|
+| `aws_dsql_cluster` | Always (when `create = true`) |
+| `aws_dsql_cluster_peering` | When `create = true` and `create_cluster_peering = true` |
+
+---
+
+## Usage examples
+
+<CodeGroup>
+
+```hcl Single-region cluster
+module "dsql" {
+  source  = "terraform-aws-modules/rds-aurora/aws//modules/dsql"
+  version = "~> 10.0"
+
+  name = "my-dsql"
+
+  deletion_protection_enabled = true
+
+  tags = {
+    Environment = "production"
+  }
+}
+```
+
+```hcl Multi-region cluster with peering
+provider "aws" {
+  region = "us-east-1"
+}
+
+# Primary cluster in us-east-1
+module "dsql_cluster_1" {
+  source  = "terraform-aws-modules/rds-aurora/aws//modules/dsql"
+  version = "~> 10.0"
+
+  name = "my-dsql-1"
+
+  deletion_protection_enabled = true
+  witness_region              = "us-west-2"
+
+  create_cluster_peering = true
+  clusters               = [module.dsql_cluster_2.arn]
+
+  timeouts = {
+    create = "1h"
+  }
+
+  tags = {
+    Environment = "production"
+  }
+}
+
+# Secondary cluster in us-east-2
+module "dsql_cluster_2" {
+  source  = "terraform-aws-modules/rds-aurora/aws//modules/dsql"
+  version = "~> 10.0"
+
+  region = "us-east-2"
+  name   = "my-dsql-2"
+
+  deletion_protection_enabled = true
+  witness_region              = "us-west-2"
+
+  create_cluster_peering = true
+  clusters               = [module.dsql_cluster_1.arn]
+
+  tags = {
+    Environment = "production"
+  }
+}
+```
+
+</CodeGroup>
+
+---
+
+## Inputs
+
+### General
+
+<ParamField path="create" type="bool" default="true">
+  Whether cluster should be created (affects all resources).
+</ParamField>
+
+<ParamField path="region" type="string" default="null">
+  Region where the resource(s) will be managed. Defaults to the Region set in the provider configuration. Use this to manage a cluster in a region different from the default provider region.
+</ParamField>
+
+<ParamField path="name" type="string" default='""'>
+  Name used across resources created. Applied as the `Name` tag on the cluster when non-empty.
+</ParamField>
+
+<ParamField path="tags" type="map(string)" default="{}">
+  A map of tags to add to all resources.
+</ParamField>
+
+### Cluster
+
+<ParamField path="deletion_protection_enabled" type="bool" default="null">
+  Whether deletion protection is enabled in this cluster. When `true`, the cluster cannot be deleted without first disabling this setting.
+</ParamField>
+
+<ParamField path="kms_encryption_key" type="string" default="null">
+  The ARN of the AWS KMS key that encrypts data in the DSQL cluster, or the literal string `AWS_OWNED_KMS_KEY` to use an AWS-owned key.
+</ParamField>
+
+<ParamField path="force_destroy" type="bool" default="null">
+  Destroys the cluster even if `deletion_protection_enabled` is set to `true`. Defaults to `false`.
+</ParamField>
+
+### Cluster Peering
+
+<ParamField path="create_cluster_peering" type="bool" default="false">
+  Whether to create an `aws_dsql_cluster_peering` resource. Requires `clusters` and `witness_region` to also be set.
+</ParamField>
+
+<ParamField path="clusters" type="list(string)" default="null">
+  List of DSQL Cluster ARNs to be peered with this cluster.
+</ParamField>
+
+<ParamField path="witness_region" type="string" default="null">
+  Witness region for the multi-region clusters. Setting this makes this cluster a multi-region cluster. **Changing this value recreates the cluster.**
+</ParamField>
+
+<ParamField path="timeouts" type="object" default="null">
+  Timeout configuration for the cluster peering creation.
+
+  <Expandable title="timeouts attributes">
+    <ParamField path="create" type="string">
+      Timeout for peering creation, e.g. `"1h"`.
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+---
+
+## Outputs
+
+<ResponseField name="arn" type="string">
+  ARN of the DSQL cluster.
+</ResponseField>
+
+<ResponseField name="identifier" type="string">
+  The unique identifier assigned to the DSQL cluster.
+</ResponseField>
+
+<ResponseField name="encryption_details" type="object">
+  Encryption configuration details for the DSQL cluster, including the KMS key used and encryption status.
+</ResponseField>
+
+<ResponseField name="multi_region_properties" type="object">
+  Multi-region properties of the DSQL cluster, including the witness region and linked cluster information.
+</ResponseField>
+
+<ResponseField name="vpc_endpoint_service_name" type="string">
+  The DSQL cluster's VPC endpoint service name. Use this to create a VPC endpoint in the same VPC as your application.
+</ResponseField>

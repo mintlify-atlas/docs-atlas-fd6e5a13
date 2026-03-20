@@ -1,0 +1,202 @@
+---
+title: "Module Outputs"
+description: "All values exported by the terraform-aws-rds-aurora module."
+---
+
+This page documents every output value exported by the `terraform-aws-modules/rds-aurora/aws` module.
+
+## Usage example
+
+```hcl
+output "aurora_endpoint" {
+  value = module.aurora.cluster_endpoint
+}
+
+output "aurora_reader_endpoint" {
+  value = module.aurora.cluster_reader_endpoint
+}
+
+output "aurora_port" {
+  value = module.aurora.cluster_port
+}
+```
+
+---
+
+## DB Subnet Group
+
+<ResponseField name="db_subnet_group_name" type="string">
+  The DB subnet group name.
+</ResponseField>
+
+---
+
+## Cluster
+
+<ResponseField name="cluster_arn" type="string">
+  Amazon Resource Name (ARN) of the cluster.
+</ResponseField>
+
+<ResponseField name="cluster_id" type="string">
+  The RDS Cluster Identifier.
+</ResponseField>
+
+<ResponseField name="cluster_resource_id" type="string">
+  The RDS Cluster Resource ID.
+</ResponseField>
+
+<ResponseField name="cluster_members" type="list(string)">
+  List of RDS Instances that are a part of this cluster.
+</ResponseField>
+
+<ResponseField name="cluster_endpoint" type="string">
+  Writer endpoint for the cluster.
+</ResponseField>
+
+<ResponseField name="cluster_reader_endpoint" type="string">
+  A read-only endpoint for the cluster, automatically load-balanced across replicas.
+</ResponseField>
+
+<ResponseField name="cluster_engine_version_actual" type="string">
+  The running version of the cluster database.
+</ResponseField>
+
+<ResponseField name="cluster_database_name" type="string">
+  Name for the automatically created database on cluster creation.
+</ResponseField>
+
+<ResponseField name="cluster_port" type="number">
+  The database port.
+</ResponseField>
+
+<ResponseField name="cluster_master_username" type="string">
+  The database master username. This output is marked sensitive.
+</ResponseField>
+
+<ResponseField name="cluster_master_user_secret" type="object">
+  The generated database master user secret when `manage_master_user_password` is set to `true`.
+</ResponseField>
+
+<ResponseField name="cluster_hosted_zone_id" type="string">
+  The Route53 Hosted Zone ID of the endpoint.
+</ResponseField>
+
+<ResponseField name="cluster_ca_certificate_identifier" type="string">
+  CA identifier of the CA certificate used for the DB instance's server certificate.
+</ResponseField>
+
+<ResponseField name="cluster_ca_certificate_valid_till" type="string">
+  Expiration date of the DB instance's server certificate.
+</ResponseField>
+
+<ResponseField name="cluster_upgrade_rollout_order" type="string">
+  Order in which the clusters are upgraded: `first`, `second`, or `last`.
+</ResponseField>
+
+---
+
+## Cluster Instances
+
+<ResponseField name="cluster_instances" type="map(object)">
+  A map of cluster instances and their attributes.
+</ResponseField>
+
+---
+
+## Cluster Endpoints
+
+<ResponseField name="additional_cluster_endpoints" type="map(object)">
+  A map of additional cluster endpoints and their attributes.
+</ResponseField>
+
+---
+
+## IAM Roles
+
+<ResponseField name="cluster_role_associations" type="map(object)">
+  A map of IAM roles associated with the cluster and their attributes.
+</ResponseField>
+
+---
+
+## Enhanced Monitoring
+
+<ResponseField name="enhanced_monitoring_iam_role_name" type="string">
+  The name of the enhanced monitoring role.
+</ResponseField>
+
+<ResponseField name="enhanced_monitoring_iam_role_arn" type="string">
+  The Amazon Resource Name (ARN) of the enhanced monitoring role.
+</ResponseField>
+
+<ResponseField name="enhanced_monitoring_iam_role_unique_id" type="string">
+  Stable and unique string identifying the enhanced monitoring role.
+</ResponseField>
+
+---
+
+## Security Group
+
+<ResponseField name="security_group_id" type="string">
+  The security group ID of the cluster.
+</ResponseField>
+
+---
+
+## Parameter Groups
+
+<ResponseField name="db_cluster_parameter_group_arn" type="string">
+  The ARN of the DB cluster parameter group created.
+</ResponseField>
+
+<ResponseField name="db_cluster_parameter_group_id" type="string">
+  The ID of the DB cluster parameter group created.
+</ResponseField>
+
+<ResponseField name="db_parameter_group_arn" type="string">
+  The ARN of the DB parameter group created.
+</ResponseField>
+
+<ResponseField name="db_parameter_group_id" type="string">
+  The ID of the DB parameter group created.
+</ResponseField>
+
+---
+
+## CloudWatch Logs
+
+<ResponseField name="db_cluster_cloudwatch_log_groups" type="map(object)">
+  Map of CloudWatch log groups created and their attributes.
+</ResponseField>
+
+---
+
+## Activity Stream
+
+<ResponseField name="db_cluster_activity_stream_kinesis_stream_name" type="string">
+  The name of the Amazon Kinesis data stream used for the database activity stream.
+</ResponseField>
+
+---
+
+## Secrets Management
+
+<ResponseField name="db_cluster_secretsmanager_secret_rotation_enabled" type="bool">
+  Specifies whether automatic rotation is enabled for the master user password secret.
+</ResponseField>
+
+---
+
+## Shard Group
+
+<ResponseField name="db_shard_group_arn" type="string">
+  ARN of the shard group.
+</ResponseField>
+
+<ResponseField name="db_shard_group_resource_id" type="string">
+  The AWS Region-unique, immutable identifier for the DB shard group.
+</ResponseField>
+
+<ResponseField name="db_shard_group_endpoint" type="string">
+  The connection endpoint for the DB shard group.
+</ResponseField>

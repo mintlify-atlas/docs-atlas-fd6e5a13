@@ -1,0 +1,223 @@
+---
+title: "Security Groups & VPC"
+description: Configuring VPC security groups for your Aurora cluster
+---
+
+The module creates an AWS security group for your Aurora cluster by default and attaches it automatically. You can control every aspect of the security group — from ingress and egress rules to whether the group is created at all.
+
+## Automatic security group creation
+
+By default, the module creates one security group and associates it with the cluster:
+
+```hcl
+# main.tf (simplified)
+resource "aws_security_group" "this" {
+  count = local.create_security_group ? 1 : 0
+
+  name        = var.security_group_use_name_prefix ? null : local.security_group_name
+  name_prefix = var.security_group_use_name_prefix ? "${local.security_group_name}-" : null
+  vpc_id      = var.vpc_id
+  description = coalesce(var.security_group_description, "Control traffic to/from RDS Aurora ${local.security_group_name}")
+}
+```
+
+To disable automatic security group creation, set:
+
+```hcl
+module "aurora" {
+  source = "terraform-aws-modules/rds-aurora/aws"
+
+  # ...
+  create_security_group = false
+  vpc_security_group_ids = ["sg-0abc1234def56789"] # provide your own SG
+}
+```
+
+## Core variables
+
+<ParamField path="create_security_group" type="bool" default="true">
+  Determines whether to create a security group for the RDS cluster.
+</ParamField>
+
+<ParamField path="vpc_id" type="string" required>
+  ID of the VPC where the security group will be created. Required when `create_security_group` is `true`.
+</ParamField>
+
+<ParamField path="security_group_name" type="string" default="var.name">
+  Name for the security group. Defaults to the module `name` variable.
+</ParamField>
+
+<ParamField path="security_group_use_name_prefix" type="bool" default="true">
+  When `true`, the value of `security_group_name` is used as a name prefix, resulting in a unique name. When `false`, the exact name is used.
+</ParamField>
+
+<ParamField path="vpc_security_group_ids" type="list(string)" default="[]">
+  Additional existing security groups to associate with the cluster, alongside any created by the module.
+</ParamField>
+
+## Ingress and egress rules
+
+Use `security_group_ingress_rules` and `security_group_egress_rules` to define traffic rules. Each is a map of rule objects keyed by an arbitrary name.
+
+### Ingress rule attributes
+
+<ParamField path="cidr_ipv4" type="string">
+  IPv4 CIDR block to allow traffic from.
+</ParamField>
+
+<ParamField path="cidr_ipv6" type="string">
+  IPv6 CIDR block to allow traffic from.
+</ParamField>
+
+<ParamField path="description" type="string">
+  Human-readable description for the rule.
+</ParamField>
+
+<ParamField path="from_port" type="number">
+  Start of the port range. Defaults to the cluster port when omitted (5432 for PostgreSQL, 3306 for MySQL).
+</ParamField>
+
+<ParamField path="to_port" type="number">
+  End of the port range. Defaults to `from_port` or the cluster port when omitted.
+</ParamField>
+
+<ParamField path="ip_protocol" type="string" default="tcp">
+  IP protocol. Defaults to `tcp`.
+</ParamField>
+
+<ParamField path="prefix_list_id" type="string">
+  ID of a managed prefix list to allow traffic from.
+</ParamField>
+
+<ParamField path="referenced_security_group_id" type="string">
+  ID of another security group to allow traffic from. Use the special value `"self"` to reference the security group created by this module.
+</ParamField>
+
+<Note>
+  When `from_port` and `to_port` are omitted, the module automatically resolves the correct database port: **5432** for `aurora-postgresql`/`postgres` engines, and **3306** for all other engines.
+</Note>
+
+The egress rule attributes are identical in structure.
+
+## Examples
+
+<Tabs>
+  <Tab title="CIDR-based ingress">
+    Allow traffic from each private subnet CIDR in your VPC — the pattern used in the `autoscaling` and `postgresql` examples:
+
+    ```hcl
+    module "aurora" {
+      source = "terraform-aws-modules/rds-aurora/aws"
+
+      name   = "my-aurora-pg"
+      engine = "aurora-postgresql"
+
+      vpc_id               = module.vpc.vpc_id
+      db_subnet_group_name = module.vpc.database_subnet_group_name
+
+      security_group_ingress_rules = {
+        private-az1 = {
+          cidr_ipv4   = element(module.vpc.private_subnets_cidr_blocks, 0)
+          description = "Access from private subnet AZ1"
+        }
+        private-az2 = {
+          cidr_ipv4   = element(module.vpc.private_subnets_cidr_blocks, 1)
+          description = "Access from private subnet AZ2"
+        }
+        private-az3 = {
+          cidr_ipv4   = element(module.vpc.private_subnets_cidr_blocks, 2)
+          description = "Access from private subnet AZ3"
+        }
+      }
+    }
+    ```
+  </Tab>
+  <Tab title="Security group reference">
+    Allow traffic from an application security group. Use `"self"` to allow the cluster's own security group to connect to itself (useful in multi-node setups):
+
+    ```hcl
+    module "aurora" {
+      source = "terraform-aws-modules/rds-aurora/aws"
+
+      name   = "my-aurora-pg"
+      engine = "aurora-postgresql"
+
+      vpc_id               = module.vpc.vpc_id
+      db_subnet_group_name = module.vpc.database_subnet_group_name
+
+      security_group_ingress_rules = {
+        app_sg = {
+          referenced_security_group_id = aws_security_group.app.id
+          description                  = "Access from application layer"
+        }
+        self = {
+          referenced_security_group_id = "self"
+          description                  = "Allow cluster nodes to communicate with each other"
+        }
+      }
+
+      security_group_egress_rules = {
+        all = {
+          cidr_ipv4   = "0.0.0.0/0"
+          ip_protocol = "-1"
+          description = "Allow all outbound traffic"
+        }
+      }
+    }
+    ```
+  </Tab>
+</Tabs>
+
+## Network type
+
+<ParamField path="network_type" type="string">
+  The network stack for the cluster. Valid values:
+  - `IPV4` — IPv4 only (default behavior)
+  - `DUAL` — dual-stack (IPv4 and IPv6)
+</ParamField>
+
+```hcl
+module "aurora" {
+  source = "terraform-aws-modules/rds-aurora/aws"
+
+  # ...
+  network_type = "DUAL"
+}
+```
+
+## IAM database authentication
+
+<ParamField path="iam_database_authentication_enabled" type="bool" default="null">
+  Enables IAM-based authentication to the database. When enabled, AWS IAM users and roles can authenticate to the database using an IAM token instead of a password.
+</ParamField>
+
+```hcl
+module "aurora" {
+  source = "terraform-aws-modules/rds-aurora/aws"
+
+  # ...
+  iam_database_authentication_enabled = true
+}
+```
+
+## Storage encryption
+
+Storage encryption is enabled by default.
+
+<ParamField path="storage_encrypted" type="bool" default="true">
+  Whether the DB cluster storage is encrypted. The default is `true`.
+</ParamField>
+
+<ParamField path="kms_key_id" type="string">
+  The ARN of a KMS key to use for storage encryption. When specified, `storage_encrypted` must be `true`. If omitted, the default RDS KMS key (`aws/rds`) is used.
+</ParamField>
+
+```hcl
+module "aurora" {
+  source = "terraform-aws-modules/rds-aurora/aws"
+
+  # ...
+  storage_encrypted = true
+  kms_key_id        = "arn:aws:kms:us-east-1:123456789012:key/mrk-1234abcd..."
+}
+```
