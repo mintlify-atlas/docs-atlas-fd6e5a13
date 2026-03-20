@@ -20,8 +20,7 @@ Set `witness_region` to convert a single-region cluster into a multi-region clus
 
 ```hcl
 module "dsql" {
-  source  = "terraform-aws-modules/rds-aurora/aws//modules/dsql"
-  version = "~> 10.0"
+  source = "terraform-aws-modules/rds-aurora/aws//modules/dsql"
 }
 ```
 
@@ -40,15 +39,15 @@ module "dsql" {
 
 ```hcl Single-region cluster
 module "dsql" {
-  source  = "terraform-aws-modules/rds-aurora/aws//modules/dsql"
-  version = "~> 10.0"
+  source = "terraform-aws-modules/rds-aurora/aws//modules/dsql"
 
   name = "my-dsql"
 
-  deletion_protection_enabled = true
+  # Disable for non-production environments
+  deletion_protection_enabled = false
 
   tags = {
-    Environment = "production"
+    Environment = "dev"
   }
 }
 ```
@@ -58,15 +57,19 @@ provider "aws" {
   region = "us-east-1"
 }
 
-# Primary cluster in us-east-1
+locals {
+  region1        = "us-east-1"
+  region2        = "us-east-2"
+  witness_region = "us-west-2"
+}
+
 module "dsql_cluster_1" {
-  source  = "terraform-aws-modules/rds-aurora/aws//modules/dsql"
-  version = "~> 10.0"
+  source = "terraform-aws-modules/rds-aurora/aws//modules/dsql"
 
   name = "my-dsql-1"
 
-  deletion_protection_enabled = true
-  witness_region              = "us-west-2"
+  deletion_protection_enabled = false
+  witness_region              = local.witness_region
 
   create_cluster_peering = true
   clusters               = [module.dsql_cluster_2.arn]
@@ -80,16 +83,14 @@ module "dsql_cluster_1" {
   }
 }
 
-# Secondary cluster in us-east-2
 module "dsql_cluster_2" {
-  source  = "terraform-aws-modules/rds-aurora/aws//modules/dsql"
-  version = "~> 10.0"
+  source = "terraform-aws-modules/rds-aurora/aws//modules/dsql"
 
-  region = "us-east-2"
+  region = local.region2
   name   = "my-dsql-2"
 
-  deletion_protection_enabled = true
-  witness_region              = "us-west-2"
+  deletion_protection_enabled = false
+  witness_region              = local.witness_region
 
   create_cluster_peering = true
   clusters               = [module.dsql_cluster_1.arn]

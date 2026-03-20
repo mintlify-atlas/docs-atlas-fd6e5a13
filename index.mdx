@@ -68,8 +68,7 @@ The `terraform-aws-modules/rds-aurora` module abstracts the complexity of provis
 
 ```hcl terraform-aws-rds-aurora
 module "aurora" {
-  source  = "terraform-aws-modules/rds-aurora/aws"
-  version = "~> 9.0"
+  source = "terraform-aws-modules/rds-aurora/aws"
 
   name   = "my-aurora-cluster"
   engine = "aurora-postgresql"

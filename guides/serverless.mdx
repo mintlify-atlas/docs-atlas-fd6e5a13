@@ -221,9 +221,9 @@ The HTTP Data API lets you execute SQL statements against an Aurora Serverless v
 enable_http_endpoint = true
 ```
 
-<Warning>
-`enable_http_endpoint` is only valid when `engine_mode = "serverless"` (v1) or on Aurora Serverless v2 PostgreSQL clusters. It has no effect on provisioned, non-serverless clusters.
-</Warning>
+<Note>
+`enable_http_endpoint` enables the Data API for Serverless v1 clusters (`engine_mode = "serverless"`). It is also used in the Serverless v2 PostgreSQL example with `engine_mode = "provisioned"`. The variable description in the module states it is "Only valid when engine_mode is set to `serverless`" — consult the current AWS provider documentation for the latest supported configurations.
+</Note>
 
 ## Supporting infrastructure
 
